@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: land-holdings-pwa
+    runtime: php
+    startCommand: "php -S 0.0.0.0:8080"
+    envVars:
+      - key: DB_HOST
+        value: ${DATABASE_HOST}
+      - key: DB_USER
+        value: ${DATABASE_USER}
+      - key: DB_PASS
+        value: ${DATABASE_PASSWORD}
+      - key: DB_NAME
+        value: land_holdings
