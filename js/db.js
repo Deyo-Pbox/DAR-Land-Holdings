@@ -5,39 +5,42 @@
 
 class LandDatabase {
   constructor() {
-    this.dbName = 'LandHoldingsDB';
+    this.dbName = "LandHoldingsDB";
     this.dbVersion = 1;
     this.db = null;
-    this.landsStore = 'lands';
-    this.syncQueueStore = 'syncQueue';
+    this.landsStore = "lands";
+    this.syncQueueStore = "syncQueue";
   }
 
   init() {
-    return new Promise(resolve => {
-      if (!('indexedDB' in window)) {
-        console.warn('IndexedDB not supported; falling back to localStorage');
+    return new Promise((resolve) => {
+      if (!("indexedDB" in window)) {
+        console.warn("IndexedDB not supported; falling back to localStorage");
         return resolve(false);
       }
 
       const request = indexedDB.open(this.dbName, this.dbVersion);
 
-      request.onupgradeneeded = event => {
+      request.onupgradeneeded = (event) => {
         const db = event.target.result;
         if (!db.objectStoreNames.contains(this.landsStore)) {
-          db.createObjectStore(this.landsStore, { keyPath: 'id' });
+          db.createObjectStore(this.landsStore, { keyPath: "id" });
         }
         if (!db.objectStoreNames.contains(this.syncQueueStore)) {
-          db.createObjectStore(this.syncQueueStore, { keyPath: 'queueId', autoIncrement: true });
+          db.createObjectStore(this.syncQueueStore, {
+            keyPath: "queueId",
+            autoIncrement: true,
+          });
         }
       };
 
-      request.onsuccess = event => {
+      request.onsuccess = (event) => {
         this.db = event.target.result;
         resolve(true);
       };
 
-      request.onerror = event => {
-        console.error('IndexedDB open error:', event.target.error);
+      request.onerror = (event) => {
+        console.error("IndexedDB open error:", event.target.error);
         resolve(false);
       };
     });
@@ -46,7 +49,7 @@ class LandDatabase {
   getAllLands() {
     if (!this.db) return Promise.resolve([]);
     return new Promise((resolve, reject) => {
-      const tx = this.db.transaction([this.landsStore], 'readonly');
+      const tx = this.db.transaction([this.landsStore], "readonly");
       const store = tx.objectStore(this.landsStore);
       const request = store.getAll();
       request.onsuccess = () => resolve(request.result || []);
@@ -57,7 +60,7 @@ class LandDatabase {
   getLand(id) {
     if (!this.db) return Promise.resolve(null);
     return new Promise((resolve, reject) => {
-      const tx = this.db.transaction([this.landsStore], 'readonly');
+      const tx = this.db.transaction([this.landsStore], "readonly");
       const store = tx.objectStore(this.landsStore);
       const request = store.get(id);
       request.onsuccess = () => resolve(request.result || null);
@@ -68,7 +71,7 @@ class LandDatabase {
   addLand(data) {
     if (!this.db) return Promise.resolve(null);
     return new Promise((resolve, reject) => {
-      const tx = this.db.transaction([this.landsStore], 'readwrite');
+      const tx = this.db.transaction([this.landsStore], "readwrite");
       const store = tx.objectStore(this.landsStore);
       const request = store.put(data);
       request.onsuccess = () => resolve(request.result);
@@ -83,7 +86,7 @@ class LandDatabase {
   deleteLand(id) {
     if (!this.db) return Promise.resolve(true);
     return new Promise((resolve, reject) => {
-      const tx = this.db.transaction([this.landsStore], 'readwrite');
+      const tx = this.db.transaction([this.landsStore], "readwrite");
       const store = tx.objectStore(this.landsStore);
       const request = store.delete(id);
       request.onsuccess = () => resolve(true);
@@ -94,7 +97,7 @@ class LandDatabase {
   clearAllLands() {
     if (!this.db) return Promise.resolve(true);
     return new Promise((resolve, reject) => {
-      const tx = this.db.transaction([this.landsStore], 'readwrite');
+      const tx = this.db.transaction([this.landsStore], "readwrite");
       const store = tx.objectStore(this.landsStore);
       const request = store.clear();
       request.onsuccess = () => resolve(true);
@@ -105,10 +108,11 @@ class LandDatabase {
   getPendingSyncItems() {
     if (!this.db) return Promise.resolve([]);
     return new Promise((resolve, reject) => {
-      const tx = this.db.transaction([this.syncQueueStore], 'readonly');
+      const tx = this.db.transaction([this.syncQueueStore], "readonly");
       const store = tx.objectStore(this.syncQueueStore);
       const request = store.getAll();
-      request.onsuccess = () => resolve((request.result || []).filter(item => !item.synced));
+      request.onsuccess = () =>
+        resolve((request.result || []).filter((item) => !item.synced));
       request.onerror = () => reject(request.error);
     });
   }
@@ -116,7 +120,7 @@ class LandDatabase {
   markAsSynced(queueId) {
     if (!this.db) return Promise.resolve(true);
     return new Promise((resolve, reject) => {
-      const tx = this.db.transaction([this.syncQueueStore], 'readwrite');
+      const tx = this.db.transaction([this.syncQueueStore], "readwrite");
       const store = tx.objectStore(this.syncQueueStore);
       const request = store.get(queueId);
       request.onsuccess = () => {
@@ -136,7 +140,7 @@ class LandDatabase {
   updateSyncQueueItem(queueId, updatedItem) {
     if (!this.db) return Promise.resolve(false);
     return new Promise((resolve, reject) => {
-      const tx = this.db.transaction([this.syncQueueStore], 'readwrite');
+      const tx = this.db.transaction([this.syncQueueStore], "readwrite");
       const store = tx.objectStore(this.syncQueueStore);
       const request = store.put({ ...updatedItem, queueId });
       request.onsuccess = () => resolve(true);
@@ -147,7 +151,7 @@ class LandDatabase {
   deleteSyncQueueItem(queueId) {
     if (!this.db) return Promise.resolve(false);
     return new Promise((resolve, reject) => {
-      const tx = this.db.transaction([this.syncQueueStore], 'readwrite');
+      const tx = this.db.transaction([this.syncQueueStore], "readwrite");
       const store = tx.objectStore(this.syncQueueStore);
       const request = store.delete(queueId);
       request.onsuccess = () => resolve(true);
@@ -158,7 +162,7 @@ class LandDatabase {
   getAllSyncQueueItems() {
     if (!this.db) return Promise.resolve([]);
     return new Promise((resolve, reject) => {
-      const tx = this.db.transaction([this.syncQueueStore], 'readonly');
+      const tx = this.db.transaction([this.syncQueueStore], "readonly");
       const store = tx.objectStore(this.syncQueueStore);
       const request = store.getAll();
       request.onsuccess = () => resolve(request.result || []);
@@ -169,7 +173,7 @@ class LandDatabase {
   clearSyncQueue() {
     if (!this.db) return Promise.resolve(true);
     return new Promise((resolve, reject) => {
-      const tx = this.db.transaction([this.syncQueueStore], 'readwrite');
+      const tx = this.db.transaction([this.syncQueueStore], "readwrite");
       const store = tx.objectStore(this.syncQueueStore);
       const request = store.clear();
       request.onsuccess = () => resolve(true);
@@ -180,9 +184,14 @@ class LandDatabase {
   addToSyncQueue(action, data) {
     if (!this.db) return Promise.resolve(true);
     return new Promise((resolve, reject) => {
-      const tx = this.db.transaction([this.syncQueueStore], 'readwrite');
+      const tx = this.db.transaction([this.syncQueueStore], "readwrite");
       const store = tx.objectStore(this.syncQueueStore);
-      const request = store.add({ action, data, synced: false, createdAt: Date.now() });
+      const request = store.add({
+        action,
+        data,
+        synced: false,
+        createdAt: Date.now(),
+      });
       request.onsuccess = () => resolve(true);
       request.onerror = () => reject(request.error);
     });

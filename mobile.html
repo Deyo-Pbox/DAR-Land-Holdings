@@ -2,16 +2,31 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
     <title>DAR Land Holdings - Mobile App</title>
     <meta name="theme-color" content="#090d16" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="manifest" href="manifest.json" />
 
     <style>
@@ -21,12 +36,17 @@
         --glass-input: rgba(5, 10, 7, 0.65);
         --neon-green: #00ff77;
         --neon-glow: rgba(0, 255, 119, 0.4);
-        --border-glass: linear-gradient(135deg, rgba(0, 255, 119, 0.35) 0%, rgba(255, 255, 255, 0.03) 40%, rgba(0, 255, 119, 0.12) 100%);
+        --border-glass: linear-gradient(
+          135deg,
+          rgba(0, 255, 119, 0.35) 0%,
+          rgba(255, 255, 255, 0.03) 40%,
+          rgba(0, 255, 119, 0.12) 100%
+        );
         --emerald-accent: #00ff77;
         --text-primary: #ecfdf5;
         --text-muted: #829f8f;
-        --font-sans: 'Plus Jakarta Sans', sans-serif;
-        --font-mono: 'JetBrains Mono', monospace;
+        --font-sans: "Plus Jakarta Sans", sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
       }
 
       * {
@@ -37,8 +57,16 @@
 
       body {
         background:
-          radial-gradient(circle at 75% 15%, rgba(0, 255, 119, 0.12), transparent 45%),
-          radial-gradient(circle at 20% 75%, rgba(0, 210, 255, 0.08), transparent 40%),
+          radial-gradient(
+            circle at 75% 15%,
+            rgba(0, 255, 119, 0.12),
+            transparent 45%
+          ),
+          radial-gradient(
+            circle at 20% 75%,
+            rgba(0, 210, 255, 0.08),
+            transparent 40%
+          ),
           var(--bg-obsidian);
         font-family: var(--font-sans);
         color: var(--text-primary);
@@ -56,7 +84,7 @@
         width: 260px;
         height: 260px;
         border-radius: 50%;
-        background-image: url('DAR II.jpg');
+        background-image: url("DAR II.jpg");
         background-size: cover;
         background-repeat: no-repeat;
         background-position: center;
@@ -170,9 +198,9 @@
         height: 42px;
         object-fit: cover;
         border-radius: 50%;
-        border: 2px solid rgba(255,255,255,0.15);
+        border: 2px solid rgba(255, 255, 255, 0.15);
         margin-right: 0.8rem;
-        box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
       }
 
       .mobile-records-wrapper {
@@ -306,7 +334,9 @@
         min-height: 38px;
         padding: 0.55rem 0.85rem;
         border-radius: 12px;
-        transition: background-color 0.2s ease, border-color 0.2s ease;
+        transition:
+          background-color 0.2s ease,
+          border-color 0.2s ease;
       }
 
       .pagination .page-link:hover {
@@ -402,7 +432,9 @@
         border-radius: 20px;
         padding: 1px;
         background: var(--border-glass);
-        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
         -webkit-mask-composite: xor;
         mask-composite: exclude;
         pointer-events: none;
@@ -506,7 +538,10 @@
       <div id="alertContainer"></div>
       <div class="mobile-records-wrapper" id="mobileCardsContainer">
         <div class="text-center py-5 text-muted small">
-          <span class="spinner-border spinner-border-sm text-success mb-2"></span><br>Syncing local environment...
+          <span
+            class="spinner-border spinner-border-sm text-success mb-2"
+          ></span
+          ><br />Syncing local environment...
         </div>
       </div>
       <div class="mobile-summary" id="summaryText">Loading records...</div>
@@ -520,11 +555,22 @@
         <div class="modal-content">
           <div class="modal-header">
             <h5 class="modal-title">View Record</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
           </div>
           <div class="modal-body" id="recordViewBody"></div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
           </div>
         </div>
       </div>
@@ -535,17 +581,36 @@
         <div class="modal-content">
           <div class="modal-header">
             <h5 class="modal-title">Search Records</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
           </div>
           <div class="modal-body">
             <form id="searchForm" onsubmit="searchRecords(event)">
               <div class="mb-3">
                 <label class="form-label">Search</label>
-                <input type="text" id="searchInput" class="form-control" placeholder="Search entries..." />
+                <input
+                  type="text"
+                  id="searchInput"
+                  class="form-control"
+                  placeholder="Search entries..."
+                />
               </div>
               <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-primary flex-grow-1"><i class="fas fa-search"></i> Search</button>
-                <button type="button" class="btn btn-secondary flex-grow-1" onclick="resetSearch()" data-bs-dismiss="modal"><i class="fas fa-undo"></i> Reset</button>
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                  <i class="fas fa-search"></i> Search
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-secondary flex-grow-1"
+                  onclick="resetSearch()"
+                  data-bs-dismiss="modal"
+                >
+                  <i class="fas fa-undo"></i> Reset
+                </button>
               </div>
             </form>
           </div>
@@ -558,37 +623,185 @@
         <div class="modal-content">
           <div class="modal-header">
             <h5 class="modal-title" id="modalTitle">Land Holding Entry</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
           </div>
           <div class="modal-body">
             <form id="recordForm">
               <input type="hidden" id="recordId" />
               <div class="row mb-3">
-                <div class="col-md-6"><label class="form-label">LHID</label><input type="text" id="lhid" name="lhid" class="form-control" placeholder="e.g., LH001" /></div>
-                <div class="col-md-6"><label class="form-label">Title No.</label><input type="text" id="title" name="title" class="form-control" placeholder="Enter Title No." /></div>
+                <div class="col-md-6">
+                  <label class="form-label">LHID</label
+                  ><input
+                    type="text"
+                    id="lhid"
+                    name="lhid"
+                    class="form-control"
+                    placeholder="e.g., LH001"
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Title No.</label
+                  ><input
+                    type="text"
+                    id="title"
+                    name="title"
+                    class="form-control"
+                    placeholder="Enter Title No."
+                  />
+                </div>
               </div>
               <div class="row mb-3">
-                <div class="col-md-6"><label class="form-label">Lot No.</label><input type="text" id="lot_no" name="lot_no" class="form-control" placeholder="Enter Lot No." /></div>
-                <div class="col-md-6"><label class="form-label">Survey No.</label><input type="text" id="survey_no" name="survey_no" class="form-control" placeholder="Enter Survey No." /></div>
+                <div class="col-md-6">
+                  <label class="form-label">Lot No.</label
+                  ><input
+                    type="text"
+                    id="lot_no"
+                    name="lot_no"
+                    class="form-control"
+                    placeholder="Enter Lot No."
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Survey No.</label
+                  ><input
+                    type="text"
+                    id="survey_no"
+                    name="survey_no"
+                    class="form-control"
+                    placeholder="Enter Survey No."
+                  />
+                </div>
               </div>
               <div class="row mb-3">
-                <div class="col-md-6"><label class="form-label">Landholding</label><input type="text" id="landholding" name="landholding" class="form-control" placeholder="Landholding numeric value" inputmode="numeric" pattern="[0-9]*" /></div>
-                <div class="col-md-6"><label class="form-label">Area (has)</label><input type="text" id="area_has" name="area_has" class="form-control" placeholder="Area value in hectares" inputmode="decimal" /></div>
+                <div class="col-md-6">
+                  <label class="form-label">Landholding</label
+                  ><input
+                    type="text"
+                    id="landholding"
+                    name="landholding"
+                    class="form-control"
+                    placeholder="Landholding numeric value"
+                    inputmode="numeric"
+                    pattern="[0-9]*"
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Area (has)</label
+                  ><input
+                    type="text"
+                    id="area_has"
+                    name="area_has"
+                    class="form-control"
+                    placeholder="Area value in hectares"
+                    inputmode="decimal"
+                  />
+                </div>
               </div>
-              <div class="mb-3"><label class="form-label">Claimant / Landowner</label><input type="text" id="claimant_landowner" name="claimant_landowner" class="form-control" placeholder="Full name of claimant or landowner" /></div>
-              <div class="mb-3"><label class="form-label">Location</label><input type="text" id="location" name="location" class="form-control" placeholder="Land location details" /></div>
+              <div class="mb-3">
+                <label class="form-label">Claimant / Landowner</label
+                ><input
+                  type="text"
+                  id="claimant_landowner"
+                  name="claimant_landowner"
+                  class="form-control"
+                  placeholder="Full name of claimant or landowner"
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Location</label
+                ><input
+                  type="text"
+                  id="location"
+                  name="location"
+                  class="form-control"
+                  placeholder="Land location details"
+                />
+              </div>
               <div class="row mb-3">
-                <div class="col-md-6"><label class="form-label">Date Started</label><input type="date" id="date_started" name="date_started" class="form-control" /></div>
-                <div class="col-md-6"><label class="form-label">Date Accomplished</label><input type="date" id="date_accomplished" name="date_accomplished" class="form-control" /></div>
+                <div class="col-md-6">
+                  <label class="form-label">Date Started</label
+                  ><input
+                    type="date"
+                    id="date_started"
+                    name="date_started"
+                    class="form-control"
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Date Accomplished</label
+                  ><input
+                    type="date"
+                    id="date_accomplished"
+                    name="date_accomplished"
+                    class="form-control"
+                  />
+                </div>
               </div>
               <div class="row mb-4">
-                <div class="col-md-6"><label class="form-label">Accomplished</label><input type="text" id="accomplished" name="accomplished" class="form-control" placeholder="Accomplished criteria details" /></div>
-                <div class="col-md-6"><label class="form-label">Status</label><input type="text" id="status" name="status" class="form-control" placeholder="Enter status" /></div>
+                <div class="col-md-6">
+                  <label class="form-label">Accomplished</label
+                  ><input
+                    type="text"
+                    id="accomplished"
+                    name="accomplished"
+                    class="form-control"
+                    placeholder="Accomplished criteria details"
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Status</label
+                  ><input
+                    type="text"
+                    id="status"
+                    name="status"
+                    class="form-control"
+                    placeholder="Enter status"
+                  />
+                </div>
               </div>
-              <div class="mb-3"><label class="form-label">Request</label><textarea id="request" name="request" class="form-control" rows="2"></textarea></div>
-              <div class="mb-3"><label class="form-label">Remarks</label><textarea id="remarks" name="remarks" class="form-control" rows="2"></textarea></div>
-              <div class="mb-4"><label class="form-label">Update / Problem Encountered</label><textarea id="update_problem" name="update_problem" class="form-control" rows="2"></textarea></div>
-              <div class="d-flex gap-2"><button type="submit" class="btn btn-primary flex-grow-1">Save Record</button><button type="button" class="btn btn-secondary flex-grow-1" data-bs-dismiss="modal">Cancel</button></div>
+              <div class="mb-3">
+                <label class="form-label">Request</label
+                ><textarea
+                  id="request"
+                  name="request"
+                  class="form-control"
+                  rows="2"
+                ></textarea>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Remarks</label
+                ><textarea
+                  id="remarks"
+                  name="remarks"
+                  class="form-control"
+                  rows="2"
+                ></textarea>
+              </div>
+              <div class="mb-4">
+                <label class="form-label">Update / Problem Encountered</label
+                ><textarea
+                  id="update_problem"
+                  name="update_problem"
+                  class="form-control"
+                  rows="2"
+                ></textarea>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                  Save Record</button
+                ><button
+                  type="button"
+                  class="btn btn-secondary flex-grow-1"
+                  data-bs-dismiss="modal"
+                >
+                  Cancel
+                </button>
+              </div>
             </form>
           </div>
         </div>
@@ -596,7 +809,10 @@
     </div>
 
     <div class="mobile-action-dock">
-      <button class="dock-item active" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+      <button
+        class="dock-item active"
+        onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+      >
         <i class="fa-solid fa-database"></i>Feed
       </button>
       <button class="dock-item" onclick="showCreateModal()">
@@ -618,7 +834,8 @@
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js")
+          navigator.serviceWorker
+            .register("./sw.js")
             .then(() => console.log("Service Worker registered for mobile"))
             .catch((err) => console.error("SW registration failed:", err));
         });

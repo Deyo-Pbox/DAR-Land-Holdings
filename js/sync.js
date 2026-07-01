@@ -6,43 +6,43 @@
 class SyncManager {
   constructor() {
     this.syncInterval = 5 * 60 * 1000;
-    this.apiBase = './api';
+    this.apiBase = "./api";
     this.isSyncing = false;
   }
 
   init() {
-    console.log('Sync manager stub initialized');
+    console.log("Sync manager stub initialized");
   }
 
   updateSyncStatus(status) {
-    const statusEl = document.getElementById('syncStatus');
+    const statusEl = document.getElementById("syncStatus");
     if (statusEl) {
       statusEl.textContent = status;
     }
   }
 
   async syncNow() {
-    console.log('Sync requested');
+    console.log("Sync requested");
   }
 
   async syncAll() {
-    console.log('Syncing all changes');
+    console.log("Syncing all changes");
     // Process upload queue then download latest data
     try {
       await this.processUploadQueue();
       await this.downloadLatestData();
       // Notify user of successful sync
-      if (typeof showNetworkOverlay === 'function') {
-        showNetworkOverlay('Sync complete', 'success');
+      if (typeof showNetworkOverlay === "function") {
+        showNetworkOverlay("Sync complete", "success");
       }
     } catch (err) {
-      console.error('SyncAll error:', err);
-      if (typeof showNetworkOverlay === 'function') {
-        showNetworkOverlay('Sync failed', 'error');
+      console.error("SyncAll error:", err);
+      if (typeof showNetworkOverlay === "function") {
+        showNetworkOverlay("Sync failed", "error");
       }
     }
   }
- 
+
   /**
    * Process upload queue (stubbed)
    */
@@ -52,36 +52,44 @@ class SyncManager {
       for (const item of pending) {
         try {
           let response;
-          if (item.action === 'delete') {
+          if (item.action === "delete") {
             const formData = new FormData();
-            formData.append('id', item.data.id);
-            response = await fetch(`${this.apiBase}/getLands.php?action=delete`, {
-              method: 'POST',
-              body: formData
-            });
+            formData.append("id", item.data.id);
+            response = await fetch(
+              `${this.apiBase}/getLands.php?action=delete`,
+              {
+                method: "POST",
+                body: formData,
+              },
+            );
           } else {
             const formData = new FormData();
-            formData.append('action', item.action === 'add' ? 'create' : 'update');
+            formData.append(
+              "action",
+              item.action === "add" ? "create" : "update",
+            );
             Object.entries(item.data || {}).forEach(([key, value]) => {
               if (value !== undefined && value !== null) {
                 formData.append(key, value);
               }
             });
             response = await fetch(`${this.apiBase}/getLands.php`, {
-              method: 'POST',
-              body: formData
+              method: "POST",
+              body: formData,
             });
           }
 
           const result = await response.json();
           if (result.success) {
             // handle id remapping for added items
-            if (item.action === 'add' && result.id) {
+            if (item.action === "add" && result.id) {
               const existingLand = await landDB.getLand(item.data.id);
               if (existingLand) {
                 await landDB.deleteLand(item.data.id);
                 await landDB.addLand({ ...existingLand, id: result.id });
-                console.log(`Updated local record ID from ${item.data.id} to ${result.id}`);
+                console.log(
+                  `Updated local record ID from ${item.data.id} to ${result.id}`,
+                );
               }
             }
 
@@ -95,7 +103,7 @@ class SyncManager {
         }
       }
     } catch (err) {
-      console.error('processUploadQueue error:', err);
+      console.error("processUploadQueue error:", err);
     }
   }
 
@@ -104,7 +112,7 @@ class SyncManager {
    */
   async downloadLatestData() {
     try {
-      console.log('Downloading latest data...');
+      console.log("Downloading latest data...");
       const response = await fetch(`${this.apiBase}/getLands.php`);
       const result = await response.json();
 
@@ -114,24 +122,27 @@ class SyncManager {
           await landDB.updateLand(land);
         }
         console.log(`Downloaded ${result.data.length} lands`);
-        if (typeof loadRecords === 'function') {
+        if (typeof loadRecords === "function") {
           await loadRecords();
-        } else if (window.app && typeof window.app.loadRecords === 'function') {
+        } else if (window.app && typeof window.app.loadRecords === "function") {
           await window.app.loadRecords();
         }
-        if (typeof showNetworkOverlay === 'function') {
-          showNetworkOverlay(`Downloaded ${result.data.length} records`, 'success');
+        if (typeof showNetworkOverlay === "function") {
+          showNetworkOverlay(
+            `Downloaded ${result.data.length} records`,
+            "success",
+          );
         }
       } else {
-        console.error('Failed to download lands', result.error || result);
-        if (typeof showNetworkOverlay === 'function') {
-          showNetworkOverlay('Failed to download data', 'error');
+        console.error("Failed to download lands", result.error || result);
+        if (typeof showNetworkOverlay === "function") {
+          showNetworkOverlay("Failed to download data", "error");
         }
       }
     } catch (error) {
-      console.error('Download error:', error);
-      if (typeof showNetworkOverlay === 'function') {
-        showNetworkOverlay('Error downloading latest data', 'error');
+      console.error("Download error:", error);
+      if (typeof showNetworkOverlay === "function") {
+        showNetworkOverlay("Error downloading latest data", "error");
       }
     }
   }
@@ -145,7 +156,7 @@ class SyncManager {
       console.log(`Queued ${action} for record ${landData.id}`);
       if (navigator.onLine) await this.syncAll();
     } catch (error) {
-      console.error('Queue error:', error);
+      console.error("Queue error:", error);
     }
   }
 
@@ -153,7 +164,7 @@ class SyncManager {
    * Manually trigger sync (user action)
    */
   async syncNow() {
-    console.log('Manual sync triggered');
+    console.log("Manual sync triggered");
     await this.syncAll();
   }
 
@@ -161,15 +172,15 @@ class SyncManager {
    * Update sync status indicator in UI
    */
   updateSyncStatus(status) {
-    const indicator = document.getElementById('syncStatus');
+    const indicator = document.getElementById("syncStatus");
     if (!indicator) return;
 
     const statusMap = {
-      online: { icon: '●', color: 'success', text: 'Online' },
-      offline: { icon: '⊘', color: 'warning', text: 'Offline' },
-      syncing: { icon: '⟳', color: 'info', text: 'Syncing' },
-      synced: { icon: '✓', color: 'success', text: 'Synced' },
-      error: { icon: '✕', color: 'danger', text: 'Error' }
+      online: { icon: "●", color: "success", text: "Online" },
+      offline: { icon: "⊘", color: "warning", text: "Offline" },
+      syncing: { icon: "⟳", color: "info", text: "Syncing" },
+      synced: { icon: "✓", color: "success", text: "Synced" },
+      error: { icon: "✕", color: "danger", text: "Error" },
     };
 
     const info = statusMap[status] || statusMap.online;
@@ -185,8 +196,10 @@ class SyncManager {
     return {
       isPending: pendingItems.length > 0,
       pendingCount: pendingItems.length,
-      lastSyncTime: this.lastSyncTime ? new Date(parseInt(this.lastSyncTime)) : null,
-      isOnline: navigator.onLine
+      lastSyncTime: this.lastSyncTime
+        ? new Date(parseInt(this.lastSyncTime))
+        : null,
+      isOnline: navigator.onLine,
     };
   }
 }
