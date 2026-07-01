@@ -3,9 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#030604">
     <title>Land Holdings - Offline</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
+        :root {
+            --bg-obsidian: #030604;
+            --glass-panel: rgba(10, 22, 14, 0.75);
+            --glass-panel-strong: rgba(8, 18, 12, 0.85);
+            --border-glass: linear-gradient(135deg, rgba(0, 255, 119, 0.35) 0%, rgba(255,255,255,0.04) 45%, rgba(0,255,119,0.12) 100%);
+            --neon-green: #00ff77;
+            --neon-glow: rgba(0, 255, 119, 0.2);
+            --text-primary: #ecfdf5;
+            --text-muted: #829f8f;
+            --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -13,101 +27,168 @@
         }
 
         body {
-            background: radial-gradient(circle at top left, rgba(77, 255, 133, 0.14), transparent 35%),
-                        radial-gradient(circle at bottom right, rgba(0, 255, 120, 0.12), transparent 25%),
-                        #04120d;
             min-height: 100vh;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: #d8f8d2;
+            font-family: var(--font-sans);
+            color: var(--text-primary);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 2rem;
+            padding: 1.25rem;
+            background:
+                radial-gradient(circle at top left, rgba(0, 255, 119, 0.14), transparent 34%),
+                radial-gradient(circle at bottom right, rgba(0, 210, 255, 0.08), transparent 32%),
+                linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0)),
+                var(--bg-obsidian);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 20%, rgba(0, 255, 119, 0.08), transparent 25%),
+                        radial-gradient(circle at 80% 80%, rgba(0, 210, 255, 0.06), transparent 20%);
+            pointer-events: none;
+            z-index: 0;
         }
 
         .container {
+            position: relative;
+            z-index: 1;
             text-align: center;
-            background: rgba(7, 20, 13, 0.94);
-            border: 1px solid rgba(77, 255, 133, 0.18);
-            border-radius: 14px;
-            padding: 3rem 2rem;
-            max-width: 500px;
-            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+            background: var(--glass-panel);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 2.25rem 1.75rem;
+            max-width: 640px;
+            width: 100%;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            padding: 1px;
+            background: var(--border-glass);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
         }
 
         .icon {
-            font-size: 4rem;
-            color: #4dff85;
+            font-size: 3.75rem;
+            color: var(--neon-green);
             margin-bottom: 1rem;
-            text-shadow: 0 0 10px rgba(140, 255, 158, 0.45);
+            text-shadow: 0 0 14px rgba(0, 255, 119, 0.35);
         }
 
         h1 {
-            color: #4dff85;
-            font-size: 1.5rem;
-            margin-bottom: 1rem;
-            text-shadow: 0 0 10px rgba(140, 255, 158, 0.45);
+            color: #ffffff;
+            font-size: 1.65rem;
+            margin-bottom: 0.75rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
         }
 
         p {
-            color: rgba(208, 255, 199, 0.8);
+            color: var(--text-muted);
             margin-bottom: 1rem;
-            line-height: 1.6;
+            line-height: 1.7;
         }
 
-        .status {
-            background: rgba(220, 53, 69, 0.15);
-            border: 1px solid rgba(220, 53, 69, 0.3);
-            color: #dc3545;
-            padding: 1rem;
-            border-radius: 0.5rem;
-            margin: 2rem 0;
-        }
-
+        .status,
         .help {
-            background: rgba(23, 162, 184, 0.15);
-            border: 1px solid rgba(23, 162, 184, 0.3);
-            color: #17a2b8;
-            padding: 1rem;
-            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 1rem 1.15rem;
             margin: 1rem 0;
             text-align: left;
         }
 
+        .status {
+            color: #fca5a5;
+        }
+
+        .help {
+            color: #a5f3fc;
+        }
+
         .help h3 {
             margin-bottom: 0.5rem;
+            color: #ffffff;
+            font-size: 1rem;
         }
 
         .help ul {
             list-style: none;
-            padding-left: 1rem;
+            padding-left: 0.5rem;
         }
 
         .help li {
-            margin: 0.5rem 0;
+            margin: 0.55rem 0;
+            line-height: 1.65;
         }
 
         .help li::before {
-            content: "→ ";
-            color: #17a2b8;
+            content: '→ ';
+            color: var(--neon-green);
             margin-right: 0.5rem;
         }
 
         button {
-            background: #4dff85;
-            color: #04120d;
+            background: linear-gradient(135deg, var(--neon-green) 0%, #00ca5c 100%);
+            color: #030604;
             border: none;
-            padding: 0.75rem 1.5rem;
-            border-radius: 0.5rem;
-            font-weight: 600;
+            padding: 0.95rem 1.5rem;
+            border-radius: 999px;
+            font-weight: 700;
             cursor: pointer;
             margin-top: 1rem;
-            transition: all 0.3s ease;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            box-shadow: 0 14px 28px rgba(0, 255, 119, 0.2);
         }
 
         button:hover {
-            background: #00ff78;
-            box-shadow: 0 0 20px rgba(77, 255, 133, 0.4);
+            transform: translateY(-1px);
+            box-shadow: 0 16px 32px rgba(0, 255, 119, 0.25);
+            filter: saturate(1.1);
+        }
+
+        @media (max-width: 576px) {
+            body {
+                padding: 0.85rem;
+            }
+
+            .container {
+                padding: 1.6rem 1rem;
+            }
+
+            .icon {
+                font-size: 3rem;
+            }
+
+            h1 {
+                font-size: 1.35rem;
+            }
+
+            .status,
+            .help {
+                padding: 0.9rem 1rem;
+            }
+
+            button {
+                width: 100%;
+                padding: 0.95rem 1rem;
+            }
         }
     </style>
 </head>
@@ -119,12 +200,12 @@
 
         <h1>No Connection</h1>
 
-        <p>You appear to be offline or the app hasn't been cached yet.</p>
+        <p>You appear to be offline or the app has not been cached yet.</p>
 
         <div class="status">
             <strong>⊘ Offline Mode</strong>
-            <p style="margin-top: 0.5rem; font-size: 0.9rem;">
-                If you've used this app before, open it again and your local data will be available.
+            <p style="margin-top: 0.5rem; font-size: 0.92rem;">
+                If you have used this app before, open it again and your latest data will be available.
             </p>
         </div>
 
@@ -132,14 +213,14 @@
             <h3>What to do:</h3>
             <ul>
                 <li>Check your internet connection</li>
-                <li>Wait a moment and refresh the page (F5)</li>
-                <li>If you installed the app on your home screen, tap it to open</li>
-                <li>First-time users: Connect to internet and reload</li>
+                <li>Refresh the page once the connection returns</li>
+                <li>Open the app from your home screen if it is installed</li>
+                <li>First-time users: connect online and reload</li>
             </ul>
         </div>
 
-        <p style="font-size: 0.9rem; margin-top: 2rem; color: rgba(208, 255, 199, 0.6);">
-            Once you're back online, your app will load and sync automatically.
+        <p style="font-size: 0.9rem; margin-top: 1.25rem; color: rgba(208, 255, 199, 0.7);">
+            Once you are back online, the app will load and sync automatically.
         </p>
 
         <button onclick="location.reload()">

@@ -7,9 +7,10 @@ const CACHE_NAME = 'land-holdings-pwa-v1';
 const assetsToCache = [
   './',
   './index.html',
+  './mobile.html',
   './offline.html',
   './manifest.json',
-  './css/app.css',
+  './favicon.svg',
   './js/db.js',
   './js/sync.js',
   './js/app.js',
@@ -86,34 +87,34 @@ self.addEventListener('fetch', event => {
     caches.match(request)
       .then(response => {
         if (response) {
-          // Return cached version
           return response;
         }
 
-        // Not in cache, fetch from network
         return fetch(request)
-          .then(response => {
-            // Don't cache non-success responses
-            if (!response || response.status !== 200 || response.type === 'error') {
-              return response;
+          .then(fetchResponse => {
+            if (!fetchResponse || fetchResponse.status !== 200 || fetchResponse.type === 'error') {
+              return fetchResponse;
             }
 
-            // Clone and cache successful response
-            const responseToCache = response.clone();
+            const responseToCache = fetchResponse.clone();
             caches.open(CACHE_NAME)
-              .then(cache => {
-                cache.put(request, responseToCache);
-              });
+              .then(cache => cache.put(request, responseToCache));
 
-            return response;
+            return fetchResponse;
           })
           .catch(() => {
-            // Network error and not in cache
-            if (request.destination === 'document') {
-              return caches.match('./index.html')
-                .catch(() => new Response('Offline - Please check your connection',
-                  { status: 503, statusText: 'Service Unavailable' }));
+            // If this is a navigation request, serve a cached shell page
+            if (request.mode === 'navigate' || request.destination === 'document') {
+              const fallbackPage = request.url.includes('/mobile.html') ? './mobile.html' : './index.html';
+              return caches.match(fallbackPage)
+                .then(fallbackResponse => fallbackResponse || caches.match('./offline.html'))
+                .then(fallback => fallback || new Response('Offline - Please check your connection', {
+                  status: 503,
+                  statusText: 'Service Unavailable'
+                }));
             }
+
+            return caches.match(request);
           });
       })
   );

@@ -61,18 +61,28 @@ function handleAdd($data) {
     global $conn;
 
     $lhid = sanitize($data['lhid'] ?? '');
+    $title = sanitize($data['title'] ?? '');
+    $lotNo = sanitize($data['lotNo'] ?? '');
+    $surveyNo = sanitize($data['surveyNo'] ?? '');
+    $landholding = sanitize($data['landholding'] ?? '');
+    $accomplished = sanitize($data['accomplished'] ?? '');
     $owner = sanitize($data['owner'] ?? '');
     $location = sanitize($data['location'] ?? '');
     $area = sanitize($data['area'] ?? '');
+    $dateStarted = sanitize($data['dateStarted'] ?? '');
+    $request = sanitize($data['request'] ?? '');
+    $dateAccomplished = sanitize($data['dateAccomplished'] ?? '');
+    $remarks = sanitize($data['remarks'] ?? '');
     $status = sanitize($data['status'] ?? '');
+    $updateProblem = sanitize($data['updateProblem'] ?? '');
     $timestamp = intval($data['timestamp'] ?? time() * 1000);
 
     if (!$owner) {
         throw new Exception('Owner name is required');
     }
 
-    $sql = "INSERT INTO land_holdings (lhid, claimant_landowner, location, area_has, status, created_at, updated_at) 
-            VALUES ('$lhid', '$owner', '$location', '$area', '$status', FROM_UNIXTIME($timestamp/1000), FROM_UNIXTIME($timestamp/1000))";
+    $sql = "INSERT INTO land_holdings (lhid, title, lot_no, survey_no, landholding, accomplished, claimant_landowner, location, area_has, date_started, `request`, date_accomplished, remarks, status, update_problem, created_at, updated_at) 
+            VALUES ('$lhid', '$title', '$lotNo', '$surveyNo', '$landholding', '$accomplished', '$owner', '$location', '$area', NULLIF('$dateStarted', ''), '$request', NULLIF('$dateAccomplished', ''), '$remarks', '$status', '$updateProblem', FROM_UNIXTIME($timestamp/1000), FROM_UNIXTIME($timestamp/1000))";
 
     if (!$conn->query($sql)) {
         throw new Exception('Insert failed: ' . $conn->error);
@@ -85,10 +95,20 @@ function handleAdd($data) {
         'result' => [
             'id' => $id,
             'lhid' => $lhid,
+            'title' => $title,
+            'lotNo' => $lotNo,
+            'surveyNo' => $surveyNo,
+            'landholding' => $landholding,
+            'accomplished' => $accomplished,
             'owner' => $owner,
             'location' => $location,
             'area' => $area,
-            'status' => $status
+            'dateStarted' => $dateStarted,
+            'request' => $request,
+            'dateAccomplished' => $dateAccomplished,
+            'remarks' => $remarks,
+            'status' => $status,
+            'updateProblem' => $updateProblem
         ]
     ]);
 }
@@ -105,10 +125,20 @@ function handleUpdate($data) {
     }
 
     $lhid = sanitize($data['lhid'] ?? '');
+    $title = sanitize($data['title'] ?? '');
+    $lotNo = sanitize($data['lotNo'] ?? '');
+    $surveyNo = sanitize($data['surveyNo'] ?? '');
+    $landholding = sanitize($data['landholding'] ?? '');
+    $accomplished = sanitize($data['accomplished'] ?? '');
     $owner = sanitize($data['owner'] ?? '');
     $location = sanitize($data['location'] ?? '');
     $area = sanitize($data['area'] ?? '');
+    $dateStarted = sanitize($data['dateStarted'] ?? '');
+    $request = sanitize($data['request'] ?? '');
+    $dateAccomplished = sanitize($data['dateAccomplished'] ?? '');
+    $remarks = sanitize($data['remarks'] ?? '');
     $status = sanitize($data['status'] ?? '');
+    $updateProblem = sanitize($data['updateProblem'] ?? '');
     $timestamp = intval($data['timestamp'] ?? time() * 1000);
 
     if (!$owner) {
@@ -122,7 +152,7 @@ function handleUpdate($data) {
     }
 
     $sql = "UPDATE land_holdings 
-            SET lhid='$lhid', claimant_landowner='$owner', location='$location', area_has='$area', status='$status', 
+            SET lhid='$lhid', title='$title', lot_no='$lotNo', survey_no='$surveyNo', landholding='$landholding', accomplished='$accomplished', claimant_landowner='$owner', location='$location', area_has='$area', date_started=NULLIF('$dateStarted', ''), `request`='$request', date_accomplished=NULLIF('$dateAccomplished', ''), remarks='$remarks', status='$status', update_problem='$updateProblem', 
                 updated_at=FROM_UNIXTIME($timestamp/1000)
             WHERE id = $id";
 
@@ -136,10 +166,20 @@ function handleUpdate($data) {
         'result' => [
             'id' => $id,
             'lhid' => $lhid,
+            'title' => $title,
+            'lotNo' => $lotNo,
+            'surveyNo' => $surveyNo,
+            'landholding' => $landholding,
+            'accomplished' => $accomplished,
             'owner' => $owner,
             'location' => $location,
             'area' => $area,
-            'status' => $status
+            'dateStarted' => $dateStarted,
+            'request' => $request,
+            'dateAccomplished' => $dateAccomplished,
+            'remarks' => $remarks,
+            'status' => $status,
+            'updateProblem' => $updateProblem
         ]
     ]);
 }

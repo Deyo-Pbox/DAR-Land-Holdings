@@ -3,8 +3,8 @@
   "short_name": "Land Holdings",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#04120d",
-  "theme_color": "#04120d",
+  "background_color": "#030604",
+  "theme_color": "#030604",
   "description": "Land holdings records management app",
   "icons": [
     {

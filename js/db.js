@@ -1,218 +1,193 @@
 /**
- * IndexedDB Manager
- * Handles all local database operations for offline-first functionality
+ * IndexedDB-backed persistence for Land Holdings
+ * Stores cached records and sync queue items across browser restarts.
  */
 
 class LandDatabase {
   constructor() {
     this.dbName = 'LandHoldingsDB';
-    this.version = 1;
+    this.dbVersion = 1;
     this.db = null;
-    this.storeName = 'lands';
+    this.landsStore = 'lands';
     this.syncQueueStore = 'syncQueue';
   }
 
-  /**
-   * Initialize the database
-   */
-  async init() {
-    return new Promise((resolve, reject) => {
-      const request = indexedDB.open(this.dbName, this.version);
+  init() {
+    return new Promise(resolve => {
+      if (!('indexedDB' in window)) {
+        console.warn('IndexedDB not supported; falling back to localStorage');
+        return resolve(false);
+      }
 
-      request.onerror = () => reject(new Error('Failed to open IndexedDB'));
-      request.onsuccess = (event) => {
-        this.db = event.target.result;
-        resolve(this.db);
-      };
+      const request = indexedDB.open(this.dbName, this.dbVersion);
 
-      request.onupgradeneeded = (event) => {
+      request.onupgradeneeded = event => {
         const db = event.target.result;
-
-        // Create lands object store
-        if (!db.objectStoreNames.contains(this.storeName)) {
-          const landsStore = db.createObjectStore(this.storeName, { keyPath: 'id' });
-          landsStore.createIndex('owner', 'owner', { unique: false });
-          landsStore.createIndex('lhid', 'lhid', { unique: true });
+        if (!db.objectStoreNames.contains(this.landsStore)) {
+          db.createObjectStore(this.landsStore, { keyPath: 'id' });
         }
-
-        // Create sync queue store
         if (!db.objectStoreNames.contains(this.syncQueueStore)) {
           db.createObjectStore(this.syncQueueStore, { keyPath: 'queueId', autoIncrement: true });
         }
       };
-    });
-  }
 
-  /**
-   * Get all lands
-   */
-  async getAllLands() {
-    return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction([this.storeName], 'readonly');
-      const store = transaction.objectStore(this.storeName);
-      const request = store.getAll();
-
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => resolve(request.result);
-    });
-  }
-
-  /**
-   * Get single land by ID
-   */
-  async getLand(id) {
-    return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction([this.storeName], 'readonly');
-      const store = transaction.objectStore(this.storeName);
-      const request = store.get(id);
-
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => resolve(request.result);
-    });
-  }
-
-  /**
-   * Search lands by owner name
-   */
-  async searchByOwner(query) {
-    const allLands = await this.getAllLands();
-    return allLands.filter(land =>
-      land.owner?.toLowerCase().includes(query.toLowerCase())
-    );
-  }
-
-  /**
-   * Add new land
-   */
-  async addLand(landData) {
-    return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction([this.storeName], 'readwrite');
-      const store = transaction.objectStore(this.storeName);
-      const landToAdd = { ...landData };
-
-      if (landToAdd.id === undefined || landToAdd.id === null || landToAdd.id === '') {
-        landToAdd.id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      }
-
-      const request = store.add(landToAdd);
-
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => resolve(request.result);
-    });
-  }
-
-  /**
-   * Update existing land
-   */
-  async updateLand(landData) {
-    return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction([this.storeName], 'readwrite');
-      const store = transaction.objectStore(this.storeName);
-      const request = store.put(landData);
-
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => resolve(request.result);
-    });
-  }
-
-  /**
-   * Delete land
-   */
-  async deleteLand(id) {
-    return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction([this.storeName], 'readwrite');
-      const store = transaction.objectStore(this.storeName);
-      const request = store.delete(id);
-
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => resolve(true);
-    });
-  }
-
-  /**
-   * Clear all lands (for refresh/sync)
-   */
-  async clearAllLands() {
-    return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction([this.storeName], 'readwrite');
-      const store = transaction.objectStore(this.storeName);
-      const request = store.clear();
-
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => resolve(true);
-    });
-  }
-
-  /**
-   * Add to sync queue
-   */
-  async addToSyncQueue(action, landData) {
-    return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction([this.syncQueueStore], 'readwrite');
-      const store = transaction.objectStore(this.syncQueueStore);
-      const queueItem = {
-        action,
-        data: landData,
-        timestamp: Date.now(),
-        synced: false
-      };
-      const request = store.add(queueItem);
-
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => resolve(request.result);
-    });
-  }
-
-  /**
-   * Get all pending sync items
-   */
-  async getPendingSyncItems() {
-    return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction([this.syncQueueStore], 'readonly');
-      const store = transaction.objectStore(this.syncQueueStore);
-      const request = store.getAll();
-
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        const items = request.result.filter(item => !item.synced);
-        resolve(items);
-      };
-    });
-  }
-
-  /**
-   * Mark sync item as synced
-   */
-  async markAsSynced(queueId) {
-    return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction([this.syncQueueStore], 'readwrite');
-      const store = transaction.objectStore(this.syncQueueStore);
-      const request = store.get(queueId);
-
-      request.onsuccess = () => {
-        const item = request.result;
-        item.synced = true;
-        store.put(item);
+      request.onsuccess = event => {
+        this.db = event.target.result;
         resolve(true);
       };
+
+      request.onerror = event => {
+        console.error('IndexedDB open error:', event.target.error);
+        resolve(false);
+      };
+    });
+  }
+
+  getAllLands() {
+    if (!this.db) return Promise.resolve([]);
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction([this.landsStore], 'readonly');
+      const store = tx.objectStore(this.landsStore);
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result || []);
       request.onerror = () => reject(request.error);
     });
   }
 
-  /**
-   * Clear sync queue
-   */
-  async clearSyncQueue() {
+  getLand(id) {
+    if (!this.db) return Promise.resolve(null);
     return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction([this.syncQueueStore], 'readwrite');
-      const store = transaction.objectStore(this.syncQueueStore);
-      const request = store.clear();
-
+      const tx = this.db.transaction([this.landsStore], 'readonly');
+      const store = tx.objectStore(this.landsStore);
+      const request = store.get(id);
+      request.onsuccess = () => resolve(request.result || null);
       request.onerror = () => reject(request.error);
+    });
+  }
+
+  addLand(data) {
+    if (!this.db) return Promise.resolve(null);
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction([this.landsStore], 'readwrite');
+      const store = tx.objectStore(this.landsStore);
+      const request = store.put(data);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  updateLand(data) {
+    return this.addLand(data);
+  }
+
+  deleteLand(id) {
+    if (!this.db) return Promise.resolve(true);
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction([this.landsStore], 'readwrite');
+      const store = tx.objectStore(this.landsStore);
+      const request = store.delete(id);
       request.onsuccess = () => resolve(true);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  clearAllLands() {
+    if (!this.db) return Promise.resolve(true);
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction([this.landsStore], 'readwrite');
+      const store = tx.objectStore(this.landsStore);
+      const request = store.clear();
+      request.onsuccess = () => resolve(true);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  getPendingSyncItems() {
+    if (!this.db) return Promise.resolve([]);
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction([this.syncQueueStore], 'readonly');
+      const store = tx.objectStore(this.syncQueueStore);
+      const request = store.getAll();
+      request.onsuccess = () => resolve((request.result || []).filter(item => !item.synced));
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  markAsSynced(queueId) {
+    if (!this.db) return Promise.resolve(true);
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction([this.syncQueueStore], 'readwrite');
+      const store = tx.objectStore(this.syncQueueStore);
+      const request = store.get(queueId);
+      request.onsuccess = () => {
+        const item = request.result;
+        if (!item) {
+          return resolve(false);
+        }
+        item.synced = true;
+        const updateRequest = store.put(item);
+        updateRequest.onsuccess = () => resolve(true);
+        updateRequest.onerror = () => reject(updateRequest.error);
+      };
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  updateSyncQueueItem(queueId, updatedItem) {
+    if (!this.db) return Promise.resolve(false);
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction([this.syncQueueStore], 'readwrite');
+      const store = tx.objectStore(this.syncQueueStore);
+      const request = store.put({ ...updatedItem, queueId });
+      request.onsuccess = () => resolve(true);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  deleteSyncQueueItem(queueId) {
+    if (!this.db) return Promise.resolve(false);
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction([this.syncQueueStore], 'readwrite');
+      const store = tx.objectStore(this.syncQueueStore);
+      const request = store.delete(queueId);
+      request.onsuccess = () => resolve(true);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  getAllSyncQueueItems() {
+    if (!this.db) return Promise.resolve([]);
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction([this.syncQueueStore], 'readonly');
+      const store = tx.objectStore(this.syncQueueStore);
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  clearSyncQueue() {
+    if (!this.db) return Promise.resolve(true);
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction([this.syncQueueStore], 'readwrite');
+      const store = tx.objectStore(this.syncQueueStore);
+      const request = store.clear();
+      request.onsuccess = () => resolve(true);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  addToSyncQueue(action, data) {
+    if (!this.db) return Promise.resolve(true);
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction([this.syncQueueStore], 'readwrite');
+      const store = tx.objectStore(this.syncQueueStore);
+      const request = store.add({ action, data, synced: false, createdAt: Date.now() });
+      request.onsuccess = () => resolve(true);
+      request.onerror = () => reject(request.error);
     });
   }
 }
 
-// Create and export singleton instance
+// Create singleton instance
 const landDB = new LandDatabase();

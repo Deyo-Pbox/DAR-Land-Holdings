@@ -16,11 +16,21 @@ define('DB_PASS', $db_pass);
 define('DB_NAME', $db_name);
 
 // Create connection
-$conn = new mysqli(DB_HOST, DB_USER, DB_PASS);
+mysqli_report(MYSQLI_REPORT_STRICT | MYSQLI_REPORT_ALL);
+try {
+    $conn = new mysqli(DB_HOST, DB_USER, DB_PASS);
+} catch (mysqli_sql_exception $e) {
+    http_response_code(500);
+    header('Content-Type: application/json');
+    echo json_encode(['success' => false, 'error' => 'Database connection failed: ' . $e->getMessage()]);
+    exit();
+}
 
 // Check connection
 if ($conn->connect_error) {
-    die(json_encode(['success' => false, 'error' => 'Database connection failed: ' . $conn->connect_error]));
+    http_response_code(500);
+    echo json_encode(['success' => false, 'error' => 'Database connection failed: ' . $conn->connect_error]);
+    exit();
 }
 
 // Create database if it does not exist
@@ -48,20 +58,40 @@ function ensureDatabaseSchema($conn) {
     $conn->query("CREATE TABLE IF NOT EXISTS land_holdings (
         id INT AUTO_INCREMENT PRIMARY KEY,
         lhid VARCHAR(255),
-        owner VARCHAR(255),
+        title VARCHAR(255),
+        lot_no VARCHAR(255),
+        survey_no VARCHAR(255),
+        landholding VARCHAR(255),
+        area_has DECIMAL(10,4),
+        claimant_landowner VARCHAR(255),
         location VARCHAR(255),
-        area DECIMAL(10,4),
+        date_started VARCHAR(50),
+        date_accomplished VARCHAR(50),
+        accomplished TEXT,
         status VARCHAR(255),
+        `request` TEXT,
+        remarks TEXT,
+        update_problem TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
     $requiredColumns = [
         'lhid' => 'VARCHAR(255)',
-        'owner' => 'VARCHAR(255)',
+        'title' => 'VARCHAR(255)',
+        'lot_no' => 'VARCHAR(255)',
+        'survey_no' => 'VARCHAR(255)',
+        'landholding' => 'VARCHAR(255)',
+        'area_has' => 'DECIMAL(10,4)',
+        'claimant_landowner' => 'VARCHAR(255)',
         'location' => 'VARCHAR(255)',
-        'area' => 'DECIMAL(10,4)',
+        'date_started' => 'VARCHAR(50)',
+        'date_accomplished' => 'VARCHAR(50)',
+        'accomplished' => 'TEXT',
         'status' => 'VARCHAR(255)',
+        'request' => 'TEXT',
+        'remarks' => 'TEXT',
+        'update_problem' => 'TEXT',
         'created_at' => 'TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_at' => 'TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'
     ];
